@@ -1,0 +1,264 @@
+---
+/*
+  Technical figures for the four service concepts. Pure SVG line drawings,
+  drawn on a 480 × 420 grid. Elements with class "f-draw" are animated by
+  stroke drawing when the figure becomes active; labels fade in after.
+  These are illustrations of an idea, not data: they carry no numbers.
+*/
+import type { ServiceId } from '@/i18n/types';
+
+interface Props {
+  id: ServiceId;
+  labels: string[];
+  class?: string;
+}
+const { id, labels, class: className } = Astro.props;
+
+// Build — exploded stack of four isometric plates (drawn bottom-up for occlusion)
+const plates = [95, 170, 245, 320].map((cy, i) => ({ cy, i }));
+const cx = 170;
+const hw = 110;
+const hh = 55;
+const th = 9;
+
+// Secure — rounded squares with an aligned gap at the bottom (the one controlled entrance)
+function ringPath(cxr: number, cyr: number, size: number, r: number, gap: number) {
+  const h = size / 2;
+  const l = cxr - h;
+  const rt = cxr + h;
+  const t = cyr - h;
+  const b = cyr + h;
+  return [
+    `M${cxr + gap} ${b}`,
+    `H${rt - r}`,
+    `A${r} ${r} 0 0 0 ${rt} ${b - r}`,
+    `V${t + r}`,
+    `A${r} ${r} 0 0 0 ${rt - r} ${t}`,
+    `H${l + r}`,
+    `A${r} ${r} 0 0 0 ${l} ${t + r}`,
+    `V${b - r}`,
+    `A${r} ${r} 0 0 0 ${l + r} ${b}`,
+    `H${cxr - gap}`,
+  ].join(' ');
+}
+const rings = [
+  { size: 320, r: 28 },
+  { size: 240, r: 22 },
+  { size: 160, r: 16 },
+];
+
+// Care — regular checks; between them the state drifts slightly and is restored
+const ticks = [60, 120, 180, 240, 300, 360, 420];
+const top = 150;
+const sag = 14;
+let carePath = `M30 ${top}`;
+for (const x of ticks) carePath += ` L${x} ${top + sag} V${top}`;
+carePath += ` L450 ${top + sag * 0.5}`;
+---
+
+<svg
+  class:list={['fig', `fig--${id}`, className]}
+  viewBox="0 0 480 420"
+  xmlns="http://www.w3.org/2000/svg"
+  aria-hidden="true"
+  focusable="false"
+>
+  {
+    id === 'build' && (
+      <g>
+        <line class="f-draw f-thin" x1="24" y1="40" x2="24" y2="384" />
+        <line class="f-draw f-thin" x1="18" y1="40" x2="30" y2="40" />
+        <line class="f-draw f-thin" x1="18" y1="384" x2="30" y2="384" />
+        {[...plates].reverse().map(({ cy, i }) => (
+          <g class:list={['f-plate', i === 1 && 'is-accent']}>
+            {i < 3 && (
+              <>
+                <line class="f-draw f-dash" x1={cx - hw} y1={cy + th} x2={cx - hw} y2={cy + 75} />
+                <line class="f-draw f-dash" x1={cx + hw} y1={cy + th} x2={cx + hw} y2={cy + 75} />
+              </>
+            )}
+            <path class="f-draw f-face f-side" d={`M${cx - hw} ${cy} L${cx} ${cy + hh} L${cx} ${cy + hh + th} L${cx - hw} ${cy + th} Z`} />
+            <path class="f-draw f-face f-side f-side--r" d={`M${cx} ${cy + hh} L${cx + hw} ${cy} L${cx + hw} ${cy + th} L${cx} ${cy + hh + th} Z`} />
+            <path class="f-draw f-face f-top" d={`M${cx} ${cy - hh} L${cx + hw} ${cy} L${cx} ${cy + hh} L${cx - hw} ${cy} Z`} />
+            <line class="f-draw f-thin" x1={cx + hw} y1={cy} x2="318" y2={cy} />
+            <circle class="f-node" cx="318" cy={cy} r="2.5" />
+            <text class="f-label" x="328" y={cy + 3.5}>{labels[i]}</text>
+            <text class="f-index" x={cx - hw - 10} y={cy + 3.5} text-anchor="end">{`0${i + 1}`}</text>
+          </g>
+        ))}
+      </g>
+    )
+  }
+
+  {
+    id === 'fix' && (
+      <g>
+        <path class="f-draw f-strong" d="M30 150 H140" />
+        <path class="f-draw f-dash" d="M140 150 H240" />
+        <path class="f-draw f-strong" d="M240 150 H330 V250 H450" />
+        <g class="f-fault">
+          <circle class="f-draw f-strong" cx="190" cy="150" r="11" />
+          <path class="f-draw f-strong" d="M183 143 L197 157 M197 143 L183 157" />
+        </g>
+        <path class="f-draw f-accent" d="M110 150 V210 H270 V156" />
+        <path class="f-draw f-accent" d="M264 163 L270 156 L276 163" />
+        <rect class="f-node-sq" x="107" y="147" width="6" height="6" />
+        <rect class="f-node-sq" x="267" y="147" width="6" height="6" />
+        <rect class="f-node-sq" x="327" y="147" width="6" height="6" />
+        <rect class="f-node-sq" x="327" y="247" width="6" height="6" />
+        <line class="f-draw f-thin" x1="190" y1="139" x2="190" y2="104" />
+        <text class="f-label" x="190" y="94" text-anchor="middle">{labels[0]}</text>
+        <text class="f-label f-label--accent" x="190" y="232" text-anchor="middle">{labels[1]}</text>
+
+        <line class="f-draw f-thin" x1="40" y1="380" x2="210" y2="380" />
+        <rect class="f-draw f-bar" x="62" y="284" width="36" height="96" />
+        <rect class="f-draw f-bar f-bar--accent" x="132" y="340" width="36" height="40" />
+        <text class="f-label" x="80" y="400" text-anchor="middle">{labels[2]}</text>
+        <text class="f-label" x="150" y="400" text-anchor="middle">{labels[3]}</text>
+      </g>
+    )
+  }
+
+  {
+    id === 'secure' && (
+      <g>
+        {rings.map((ring) => (
+          <path class="f-draw f-strong" d={ringPath(250, 205, ring.size, ring.r, 12)} />
+        ))}
+        <rect class="f-draw f-core" x="210" y="165" width="80" height="80" rx="10" />
+        <path class="f-draw f-accent f-dashed-accent" d="M250 408 V252" />
+        <path class="f-draw f-accent" d="M244 259 L250 252 L256 259" />
+        <text class="f-label" x="106" y="70">{labels[0]}</text>
+        <text class="f-label" x="146" y="110">{labels[1]}</text>
+        <text class="f-label" x="186" y="150">{labels[2]}</text>
+        <text class="f-label f-label--strong" x="250" y="209" text-anchor="middle">{labels[3]}</text>
+      </g>
+    )
+  }
+
+  {
+    id === 'care' && (
+      <g>
+        <path class="f-draw f-dash" d="M30 150 C 160 170, 300 230, 450 312" />
+        <text class="f-label" x="448" y="298" text-anchor="end">{labels[3]}</text>
+        <line class="f-draw f-strong" x1="30" y1="340" x2="450" y2="340" />
+        {ticks.map((x, i) => (
+          <g>
+            <line class="f-draw f-dot" x1={x} y1="336" x2={x} y2={top + sag + 4} />
+            {i % 3 === 2 ? (
+              <rect class="f-node-sq f-node-sq--accent" x={x - 4} y="336" width="8" height="8" />
+            ) : (
+              <circle class="f-node" cx={x} cy="340" r="3.5" />
+            )}
+          </g>
+        ))}
+        <path class="f-draw f-accent f-accent--strong" d={carePath} />
+        <text class="f-label" x="60" y="366" text-anchor="middle">{labels[0]}</text>
+        <text class="f-label f-label--accent" x="66" y="134">{labels[1]}</text>
+        <text class="f-label" x="180" y="366" text-anchor="middle">{labels[2]}</text>
+      </g>
+    )
+  }
+</svg>
+
+<style>
+  .fig {
+    --fig-ink: var(--ink);
+    --fig-bg: var(--paper-2);
+    --fig-accent: var(--light-deep);
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    color: var(--fig-ink);
+  }
+  .fig :global(.f-draw) {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .fig :global(.f-thin) {
+    stroke-width: 1;
+    opacity: 0.55;
+  }
+  .fig :global(.f-strong) {
+    stroke-width: 1.5;
+  }
+  .fig :global(.f-dash) {
+    stroke-dasharray: 3 5;
+    opacity: 0.55;
+  }
+  .fig :global(.f-dot) {
+    stroke-dasharray: 1 4;
+    opacity: 0.45;
+  }
+  .fig :global(.f-accent) {
+    stroke: var(--fig-accent);
+    stroke-width: 2;
+  }
+  .fig :global(.f-accent--strong) {
+    stroke-width: 2.25;
+  }
+  .fig :global(.f-dashed-accent) {
+    stroke-dasharray: 4 5;
+  }
+  .fig :global(.f-face) {
+    fill: var(--fig-bg);
+  }
+  .fig :global(.f-side) {
+    fill: color-mix(in srgb, var(--fig-bg) 86%, var(--fig-ink));
+  }
+  .fig :global(.f-side--r) {
+    fill: color-mix(in srgb, var(--fig-bg) 78%, var(--fig-ink));
+  }
+  .fig :global(.is-accent .f-top) {
+    fill: color-mix(in srgb, var(--fig-bg) 55%, var(--light));
+    stroke: var(--fig-accent);
+  }
+  .fig :global(.is-accent .f-side) {
+    fill: color-mix(in srgb, var(--fig-bg) 45%, var(--light));
+    stroke: var(--fig-accent);
+  }
+  .fig :global(.f-core) {
+    fill: color-mix(in srgb, var(--fig-bg) 45%, var(--light));
+    stroke: var(--fig-accent);
+    stroke-width: 1.5;
+  }
+  .fig :global(.f-bar) {
+    fill: color-mix(in srgb, var(--fig-bg) 82%, var(--fig-ink));
+  }
+  .fig :global(.f-bar--accent) {
+    fill: var(--light);
+    stroke: var(--fig-accent);
+  }
+  .fig :global(.f-node) {
+    fill: var(--fig-bg);
+    stroke: currentColor;
+    stroke-width: 1.25;
+  }
+  .fig :global(.f-node-sq) {
+    fill: currentColor;
+  }
+  .fig :global(.f-node-sq--accent) {
+    fill: var(--fig-accent);
+  }
+  .fig :global(.f-label),
+  .fig :global(.f-index) {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    fill: currentColor;
+  }
+  .fig :global(.f-index) {
+    opacity: 0.5;
+  }
+  .fig :global(.f-label--accent) {
+    fill: var(--fig-accent);
+  }
+  .fig :global(.f-label--strong) {
+    font-weight: 700;
+  }
+</style>

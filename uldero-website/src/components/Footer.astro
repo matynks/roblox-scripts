@@ -1,0 +1,174 @@
+---
+import Wordmark from './Wordmark.astro';
+import { homePath, localeNames, locales, navItems, t, type Locale } from '@/i18n';
+import { analytics, site } from '@/config/site';
+
+interface Props {
+  locale: Locale;
+  /** False on pages other than the homepage: section links then lead home. */
+  onHome?: boolean;
+}
+const { locale, onHome = true } = Astro.props;
+const d = t(locale);
+const items = navItems(locale, onHome);
+const year = new Date(site.builtAt).getFullYear();
+---
+
+<footer class="footer theme-dark" data-theme="dark">
+  <div class="container grid footer__top">
+    <p class="footer__motto serif" data-reveal="lines">{site.motto[locale]}</p>
+
+    <nav class="footer__col footer__nav" aria-label={d.footer.navTitle}>
+      <p class="label muted">{d.footer.navTitle}</p>
+      <ul>
+        {
+          items.map((item) => (
+            <li>
+              <a href={item.href}>{item.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="footer__col footer__langs">
+      <p class="label muted">{d.footer.languageTitle}</p>
+      <ul>
+        {
+          locales.map((l) => (
+            <li>
+              <a href={homePath(l)} hreflang={l} lang={l} aria-current={l === locale ? 'page' : undefined}>
+                {localeNames[l].long}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="footer__col footer__status">
+      <p class="label muted">{d.footer.statusTitle}</p>
+      <p>{d.footer.statusText}</p>
+      <p class="muted">{analytics.enabled ? d.footer.privacyAnalytics : d.footer.privacyNoTracking}</p>
+    </div>
+  </div>
+
+  <div class="footer__mark" aria-hidden="true">
+    <span class="footer__light"></span>
+    <Wordmark uid="ftr" slit label={null} class="footer__wordmark" />
+  </div>
+
+  <div class="container footer__bottom label">
+    <span>© {year} ULDERO</span>
+    <span class="muted">{d.footer.version}</span>
+    <a class="footer__top-link" href={onHome ? '#top' : '#main'} data-back-top>
+      {d.footer.top}
+      <span aria-hidden="true">↑</span>
+    </a>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    position: relative;
+    overflow: hidden;
+    padding-top: clamp(6rem, 10vw, 10rem);
+  }
+  .footer__top {
+    row-gap: 3rem;
+    align-items: start;
+  }
+  .footer__motto {
+    grid-column: 1 / span 5;
+    font-size: clamp(2rem, 1.3rem + 2.6vw, 3.75rem);
+    line-height: 1.02;
+    max-width: 14ch;
+  }
+  .footer__col {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+  }
+  .footer__col ul {
+    display: grid;
+    gap: 0.45rem;
+  }
+  .footer__col a {
+    opacity: 0.85;
+    transition: opacity 0.3s;
+  }
+  .footer__col a:hover,
+  .footer__col a[aria-current='page'] {
+    opacity: 1;
+  }
+  .footer__col a[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-color: var(--light);
+    text-underline-offset: 0.3em;
+  }
+  .footer__nav {
+    grid-column: 7 / span 2;
+  }
+  .footer__langs {
+    grid-column: 9 / span 1;
+  }
+  .footer__status {
+    grid-column: 10 / -1;
+    font-size: 0.92rem;
+  }
+
+  .footer__mark {
+    position: relative;
+    margin-top: clamp(5rem, 10vw, 9rem);
+    padding-inline: var(--pad-x);
+    color: #24272b;
+  }
+  .footer__wordmark {
+    position: relative;
+    z-index: 1;
+    max-width: var(--max-w);
+    margin-inline: auto;
+  }
+  /* The line of light, seen through the slit and between the letters */
+  .footer__light {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 2px;
+    transform: translateY(-50%);
+    background: linear-gradient(90deg, transparent, var(--light) 18%, #fff1d8 50%, var(--light) 82%, transparent);
+    box-shadow:
+      0 0 24px 3px rgb(242 174 73 / 0.45),
+      0 0 90px 18px rgb(242 174 73 / 0.12);
+  }
+
+  .footer__bottom {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block: 2rem;
+  }
+  .footer__top-link {
+    display: inline-flex;
+    gap: 0.5rem;
+  }
+  .footer__top-link:hover {
+    color: var(--light);
+  }
+
+  @media (max-width: 960px) {
+    .footer__motto {
+      grid-column: 1 / -1;
+    }
+    .footer__nav {
+      grid-column: 1 / span 6;
+    }
+    .footer__langs {
+      grid-column: 7 / -1;
+    }
+    .footer__status {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

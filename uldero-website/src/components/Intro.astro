@@ -1,0 +1,95 @@
+---
+import Eyebrow from './Eyebrow.astro';
+import { t, type Locale } from '@/i18n';
+import { em } from '@/lib/text';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const d = t(locale).intro;
+---
+
+<section class="section intro theme-light" id="intro" data-theme="light" aria-labelledby="intro-title">
+  <div class="container grid intro__grid">
+    <Eyebrow index={d.index} label={d.label} class="intro__eyebrow" />
+    <h2 class="h-display intro__statement" id="intro-title" data-reveal="lines" set:html={em(d.statement)} />
+
+    <div class="intro__body">
+      {
+        d.body.map((p, i) => (
+          <p class:list={[i === 0 ? 'lead' : 'muted']} data-reveal="fade">
+            {p}
+          </p>
+        ))
+      }
+    </div>
+
+    <dl class="intro__facts" data-reveal="stagger">
+      {
+        d.facts.map((f) => (
+          <div class="intro__fact">
+            <dt class="label">{f.label}</dt>
+            <dd>{f.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>
+
+<style>
+  .intro {
+    padding-top: clamp(6rem, 4rem + 7vw, 11rem);
+  }
+  .intro__eyebrow {
+    grid-column: 1 / -1;
+    margin-bottom: clamp(2rem, 4vw, 3.5rem);
+  }
+  .intro__statement {
+    grid-column: 1 / span 11;
+    max-width: 16ch;
+  }
+  .intro__body {
+    grid-column: 7 / span 5;
+    display: grid;
+    gap: 1.25rem;
+    margin-top: clamp(3rem, 6vw, 6rem);
+  }
+  .intro__body .lead {
+    color: var(--fg);
+  }
+  .intro__facts {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    margin-top: clamp(4rem, 8vw, 8rem);
+  }
+  .intro__fact {
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--line-strong);
+    display: grid;
+    gap: 0.6rem;
+  }
+  .intro__fact dt {
+    color: var(--muted);
+  }
+  .intro__fact dd {
+    font-size: 1.05rem;
+    font-weight: 520;
+    font-stretch: 104%;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+  @media (max-width: 900px) {
+    .intro__statement,
+    .intro__body {
+      grid-column: 1 / -1;
+    }
+    .intro__facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 2rem;
+    }
+  }
+</style>

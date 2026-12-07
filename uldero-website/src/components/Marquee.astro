@@ -1,0 +1,79 @@
+---
+import { t, type Locale } from '@/i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const words = t(locale).marquee;
+// Two identical runs make a seamless loop; the copy is hidden from assistive tech.
+---
+
+<div class="marquee theme-dark" data-theme="dark" data-marquee>
+  <p class="visually-hidden">{words.join(', ')}</p>
+  <div class="marquee__track" data-marquee-track aria-hidden="true">
+    {
+      [0, 1].map(() => (
+        <div class="marquee__run">
+          {words.map((w, i) => (
+            <>
+              <span class:list={['marquee__word', i % 2 === 1 && 'marquee__word--outline']}>{w}</span>
+              <span class="marquee__sep" />
+            </>
+          ))}
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .marquee {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(1.75rem, 3vw, 3rem);
+    border-bottom: 1px solid var(--line);
+  }
+  .marquee__track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+  }
+  .marquee__run {
+    display: flex;
+    align-items: center;
+    flex: none;
+  }
+  .marquee__word {
+    font-size: clamp(3rem, 1.5rem + 6vw, 8.5rem);
+    font-weight: 680;
+    font-stretch: 120%;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+    padding-inline: clamp(1.25rem, 2.5vw, 2.5rem);
+  }
+  .marquee__word--outline {
+    color: transparent;
+    -webkit-text-stroke: 1px rgb(236 235 230 / 0.55);
+  }
+  .marquee__sep {
+    width: clamp(2.5rem, 5vw, 5rem);
+    height: 2px;
+    background: var(--light);
+    box-shadow: 0 0 14px rgb(242 174 73 / 0.6);
+    flex: none;
+  }
+  /* Fallback loop when JS is unavailable; JS takes over and adds scroll velocity */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:not(.js)) .marquee__track {
+      animation: marquee 40s linear infinite;
+    }
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+</style>

@@ -1,0 +1,99 @@
+---
+/*
+  Open Graph image composition (1200 × 630). Not linked anywhere; rendered to
+  public/og/og-<locale>.jpg by tools/render-assets.mjs. Kept as a page so it
+  uses the real fonts and the real wordmark.
+*/
+import '@/styles/fonts.css';
+import '@/styles/tokens.css';
+import '@/styles/base.css';
+import Wordmark from '@/components/Wordmark.astro';
+import { locales, t, type Locale } from '@/i18n';
+import { site } from '@/config/site';
+
+export function getStaticPaths() {
+  return locales.map((locale) => ({ params: { locale } }));
+}
+const locale = Astro.params.locale as Locale;
+const d = t(locale);
+---
+
+<!doctype html>
+<html lang={d.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>OG — {locale}</title>
+  </head>
+  <body>
+    <div class="og">
+      <div class="og__glow"></div>
+      <div class="og__line"></div>
+      <div class="og__mark"><Wordmark uid="og" slit label={null} fill="#24262b" /></div>
+      <p class="og__motto serif">{site.motto[locale]}</p>
+      <p class="og__meta label"><span class="dot"></span>{d.hero.title}</p>
+    </div>
+  </body>
+</html>
+
+<style is:global>
+  html,
+  body {
+    margin: 0;
+    background: #0c0d0e;
+  }
+  .og {
+    position: relative;
+    width: 1200px;
+    height: 630px;
+    overflow: hidden;
+    background: radial-gradient(70% 45% at 50% 52%, rgb(120 64 22 / 0.35), transparent 70%), #0c0d0e;
+    color: #ecebe6;
+  }
+  .og__glow {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 52%;
+    height: 220px;
+    transform: translateY(-50%);
+    background: radial-gradient(55% 50% at 50% 50%, rgb(242 174 73 / 0.42), transparent 72%);
+  }
+  .og__line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 52%;
+    height: 2px;
+    transform: translateY(-50%);
+    background: linear-gradient(90deg, transparent, #f2ae49 15%, #fff3df 50%, #f2ae49 85%, transparent);
+    box-shadow: 0 0 22px 3px rgb(242 174 73 / 0.55);
+  }
+  .og__mark {
+    position: absolute;
+    left: 72px;
+    right: 72px;
+    top: 52%;
+    transform: translateY(-50%);
+  }
+  .og__motto {
+    position: absolute;
+    left: 72px;
+    top: 64px;
+    margin: 0;
+    max-width: 720px;
+    font-size: 44px;
+    line-height: 1.06;
+    text-wrap: balance;
+  }
+  .og__meta {
+    position: absolute;
+    left: 72px;
+    bottom: 56px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    color: #9b9a94;
+  }
+</style>

@@ -1,0 +1,317 @@
+---
+import Wordmark from './Wordmark.astro';
+import { t, type Locale } from '@/i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const d = t(locale);
+---
+
+<section class="hero theme-dark" id="top" data-theme="dark" data-hero aria-labelledby="hero-title">
+  <div class="hero__pin" data-hero-pin>
+  <div class="hero__stage" data-hero-stage>
+    <canvas class="hero__canvas" data-hero-canvas aria-hidden="true"></canvas>
+    <div class="hero__fallback" aria-hidden="true"><span></span></div>
+    <div class="hero__horizon" data-hero-horizon aria-hidden="true"></div>
+
+    <div class="hero__top">
+      <p class="hero__status label" data-hero-fade>
+        <span class="dot dot--pulse" aria-hidden="true"></span>
+        <span>{d.hero.status}</span>
+      </p>
+    </div>
+
+    <div class="hero__bottom">
+      <h1 class="hero__h1" id="hero-title">
+        <span class="hero__mark" data-hero-mark>
+          <Wordmark uid="hero" slit label="ULDERO" class="hero__wordmark" fill="url(#hero-fill)" />
+          <svg class="hero__defs" aria-hidden="true" focusable="false" width="0" height="0">
+            <defs>
+              <linearGradient id="hero-fill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#2b2d31"></stop>
+                <stop offset="0.36" stop-color="#121315"></stop>
+                <stop offset="0.5" stop-color="#08090a"></stop>
+                <stop offset="0.64" stop-color="#0d0e10"></stop>
+                <stop offset="1" stop-color="#1a1b1e"></stop>
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="hero__title" data-hero-fade>{d.hero.title}</span>
+      </h1>
+      <p class="hero__lead" data-hero-fade>{d.hero.lead}</p>
+      <a class="hero__scroll label" href="#intro" data-hero-fade data-track="hero_scroll">
+        <span>{d.hero.scroll}</span>
+        <span class="hero__scroll-line" aria-hidden="true"><span></span></span>
+      </a>
+    </div>
+  </div>
+
+  <figure class="hero__motto" data-hero-motto>
+    <blockquote>
+      <p class="hero__motto-text serif">
+        {
+          d.hero.motto.map((line) => (
+            <span class="hero__motto-line">
+              {line.split(' ').map((word) => (
+                <>
+                  <span class="hero__motto-word">{word}</span>{' '}
+                </>
+              ))}
+            </span>
+          ))
+        }
+      </p>
+    </blockquote>
+    <figcaption class="hero__motto-caption label">
+      <span class="hero__motto-rule" aria-hidden="true"></span>
+      {d.hero.mottoLabel}
+    </figcaption>
+  </figure>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+  }
+  .hero__pin {
+    position: relative;
+    isolation: isolate;
+  }
+  .hero__stage {
+    position: relative;
+    isolation: isolate;
+    height: 100svh;
+    min-height: 34rem;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-bottom: clamp(1.5rem, 5vh, 3.5rem);
+  }
+  .hero__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+  }
+
+  /* CSS fallback when WebGL is unavailable */
+  .hero__fallback {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: none;
+    background:
+      radial-gradient(60% 34% at 50% var(--horizon), rgb(242 174 73 / 0.22), transparent 70%),
+      radial-gradient(90% 60% at 50% var(--horizon), rgb(120 60 20 / 0.25), transparent 75%), var(--ink);
+  }
+  .hero__fallback span {
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    top: var(--horizon);
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--light-soft) 20%, #fff3df 50%, var(--light-soft) 80%, transparent);
+    box-shadow: 0 0 18px 2px rgb(242 174 73 / 0.5);
+  }
+  :global(.hero.no-webgl) .hero__fallback {
+    display: block;
+  }
+  :global(.hero.no-webgl) .hero__canvas {
+    display: none;
+  }
+
+  .hero__horizon {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--horizon);
+    height: 0;
+  }
+
+  .hero__top {
+    position: absolute;
+    z-index: 2;
+    top: calc(var(--header-h) + clamp(1.5rem, 4vh, 3rem));
+    left: 0;
+    right: 0;
+    max-width: var(--max-w);
+    margin-inline: auto;
+    padding-inline: var(--pad-x);
+  }
+  .hero__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    color: var(--muted-on-dark);
+  }
+
+  /* The wordmark: its slit (at exactly 50% of its height) sits on the horizon */
+  .hero__mark {
+    position: absolute;
+    z-index: 1;
+    left: 50%;
+    top: var(--horizon);
+    width: min(calc(100vw - 2 * var(--pad-x)), 150svh, 1560px);
+    transform: translate(-50%, -50%);
+    display: block;
+  }
+  .hero__defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+
+  /* Static (non-positioned) on purpose: the wordmark inside the h1 is
+     positioned against the stage, so it can sit exactly on the horizon. */
+  .hero__bottom {
+    width: 100%;
+    max-width: var(--max-w);
+    margin-inline: auto;
+    padding-inline: var(--pad-x);
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    row-gap: 0.9rem;
+    align-items: end;
+  }
+  .hero__h1 {
+    grid-column: 1 / span 6;
+    font-size: inherit;
+    font-weight: inherit;
+  }
+  .hero__title {
+    display: block;
+    font-size: var(--fs-lead);
+    font-weight: 560;
+    font-stretch: 108%;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    color: var(--paper);
+  }
+  .hero__lead {
+    grid-column: 1 / span 5;
+    grid-row: 2;
+    max-width: 30rem;
+    font-size: var(--fs-body);
+    line-height: 1.5;
+    color: var(--muted-on-dark);
+  }
+  .hero__scroll {
+    grid-column: 10 / -1;
+    grid-row: 2;
+    justify-self: end;
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    color: var(--muted-on-dark);
+    transition: color var(--dur-fast);
+  }
+  .hero__scroll:hover {
+    color: var(--paper);
+  }
+  .hero__scroll-line {
+    position: relative;
+    width: 3.5rem;
+    height: 1px;
+    background: rgb(236 235 230 / 0.2);
+    overflow: hidden;
+  }
+  .hero__scroll-line span {
+    position: absolute;
+    inset: 0;
+    background: var(--light);
+    animation: scroll-cue 2.6s var(--ease-in-out) infinite;
+  }
+  @keyframes scroll-cue {
+    0% {
+      transform: translateX(-100%);
+    }
+    55%,
+    100% {
+      transform: translateX(100%);
+    }
+  }
+
+  @media (max-width: 760px) {
+    .hero__h1,
+    .hero__lead {
+      grid-column: 1 / -1;
+    }
+    .hero__title {
+      max-width: 20ch;
+      font-size: 1.35rem;
+    }
+    .hero__lead {
+      font-size: 0.95rem;
+    }
+    .hero__scroll {
+      grid-column: 1 / -1;
+      grid-row: 3;
+      justify-self: start;
+      margin-top: 0.75rem;
+    }
+  }
+
+  /* Motto. Static (no-JS / reduced motion): a quiet block after the stage.
+     With motion: layered over the pinned stage, revealed by scroll. */
+  .hero__motto {
+    position: relative;
+    z-index: 2;
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: var(--section-y) var(--pad-x);
+    text-align: center;
+  }
+  .hero__motto-text {
+    font-size: var(--fs-motto);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--paper);
+  }
+  .hero__motto-line {
+    display: block;
+  }
+  .hero__motto-word {
+    display: inline-block;
+  }
+  .hero__motto-caption {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-top: 2rem;
+    color: var(--muted-on-dark);
+  }
+  .hero__motto-rule {
+    width: 2.5rem;
+    height: 1px;
+    background: var(--light);
+  }
+
+  :global(html.motion-ok) .hero__motto {
+    position: absolute;
+    inset: 0;
+    padding: 0 var(--pad-x);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding-bottom: calc(100svh - var(--horizon) + clamp(2.5rem, 7vh, 5rem));
+    pointer-events: none;
+  }
+  :global(html.motion-ok) .hero__motto-word {
+    opacity: 0;
+  }
+  :global(html.motion-ok) .hero__motto-caption {
+    opacity: 0;
+  }
+  :global(html.motion-ok:not(.seen)) [data-hero-fade],
+  :global(html.motion-ok:not(.seen)) .hero__mark {
+    opacity: 0;
+  }
+</style>

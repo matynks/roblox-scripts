@@ -1,0 +1,356 @@
+---
+import Wordmark from './Wordmark.astro';
+import { homePath, localeNames, locales, navItems, sectionHref, t, type Locale } from '@/i18n';
+
+interface Props {
+  locale: Locale;
+  /** False on pages other than the homepage: section links then lead home. */
+  onHome?: boolean;
+}
+
+const { locale, onHome = true } = Astro.props;
+const d = t(locale);
+const other = locales.find((l) => l !== locale)!;
+
+const items = navItems(locale, onHome);
+---
+
+<header class="header" data-header data-theme="dark">
+  <div class="header__inner">
+    <a class="header__logo" href={homePath(locale)} aria-label={d.nav.home} data-track="nav_logo">
+      <Wordmark uid="hdr" label={null} />
+    </a>
+
+    <nav class="header__nav" aria-label={d.nav.primary}>
+      <ul>
+        {
+          items.map((item) => (
+            <li>
+              <a class="header__link" href={item.href} data-nav-link>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="header__actions">
+      <a
+        class="header__lang label"
+        href={homePath(other)}
+        hreflang={other}
+        lang={other}
+        aria-label={`${d.nav.language}: ${localeNames[other].long}`}
+        data-track="lang_switch"
+      >
+        <span aria-hidden="true">{localeNames[locale].short}</span>
+        <span class="header__lang-sep" aria-hidden="true">/</span>
+        <span class="header__lang-other" aria-hidden="true">{localeNames[other].short}</span>
+      </a>
+      <a class="header__cta" href={sectionHref(locale, 'contact', onHome)} data-track="cta_header">
+        <span>{d.nav.cta}</span>
+        <span class="dot" aria-hidden="true"></span>
+      </a>
+      <button
+        class="header__menu-btn"
+        type="button"
+        aria-expanded="false"
+        aria-controls="site-menu"
+        data-menu-toggle
+        data-label-open={d.nav.menu}
+        data-label-close={d.nav.close}
+      >
+        <span class="header__menu-label label" data-menu-label>{d.nav.menu}</span>
+        <span class="header__burger" aria-hidden="true"><span></span><span></span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="menu theme-dark" id="site-menu" data-menu hidden>
+  <div class="menu__inner">
+    <nav aria-label={d.nav.primary}>
+      <ol class="menu__list">
+        {
+          items.map((item, i) => (
+            <li class="menu__item">
+              <a class="menu__link" href={item.href} data-menu-link>
+                <span class="menu__index label">{String(i + 1).padStart(2, '0')}</span>
+                <span class="menu__text">{item.label}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+    <div class="menu__foot">
+      <a class="label menu__lang" href={homePath(other)} hreflang={other} lang={other}>
+        {localeNames[other].long}
+      </a>
+      <span class="label muted">{d.footer.version}</span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .header {
+    --fg: var(--paper);
+    --bg-h: rgb(12 13 14 / 0.72);
+    --line-h: rgb(236 235 230 / 0.12);
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 50;
+    color: var(--fg);
+    transition:
+      transform 0.6s var(--ease-out),
+      color 0.4s var(--ease-out);
+  }
+  .header[data-theme='light'] {
+    --fg: var(--ink);
+    --bg-h: rgb(236 235 230 / 0.78);
+    --line-h: rgb(12 13 14 / 0.1);
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--bg-h);
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    border-bottom: 1px solid var(--line-h);
+    opacity: 0;
+    transition:
+      opacity 0.5s var(--ease-out),
+      background-color 0.4s var(--ease-out);
+  }
+  .header.is-scrolled::before {
+    opacity: 1;
+  }
+  .header.is-hidden {
+    transform: translateY(-100%);
+  }
+  :global(html.menu-open) .header {
+    transform: none;
+    --fg: var(--paper);
+  }
+  :global(html.menu-open) .header::before {
+    opacity: 0;
+  }
+
+  .header__inner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    height: var(--header-h);
+    max-width: var(--max-w);
+    margin-inline: auto;
+    padding-inline: var(--pad-x);
+  }
+
+  .header__logo {
+    display: block;
+    width: 6.6rem;
+    flex: none;
+    color: var(--fg);
+  }
+
+  .header__nav ul {
+    display: flex;
+    gap: clamp(1.25rem, 2.4vw, 2.5rem);
+  }
+  .header__link {
+    position: relative;
+    font-size: 0.875rem;
+    font-weight: 480;
+    letter-spacing: 0.005em;
+    padding-block: 0.4rem;
+    opacity: 0.78;
+    transition: opacity var(--dur-fast) var(--ease-out);
+  }
+  .header__link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--light);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.5s var(--ease-out);
+  }
+  .header__link:hover,
+  .header__link.is-active {
+    opacity: 1;
+  }
+  .header__link:hover::after,
+  .header__link.is-active::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  .header__actions {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .header__lang {
+    display: inline-flex;
+    gap: 0.3rem;
+    padding: 0.4rem 0;
+    opacity: 0.85;
+  }
+  .header__lang-sep,
+  .header__lang-other {
+    opacity: 0.45;
+    transition: opacity var(--dur-fast);
+  }
+  .header__lang:hover .header__lang-other {
+    opacity: 1;
+  }
+
+  .header__cta {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.7rem 1rem 0.7rem 1.15rem;
+    border-radius: var(--radius-pill);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 30%, transparent);
+    font-size: 0.85rem;
+    font-weight: 520;
+    line-height: 1;
+    transition:
+      background-color 0.4s var(--ease-out),
+      color 0.4s var(--ease-out),
+      box-shadow 0.4s var(--ease-out);
+  }
+  .header__cta:hover {
+    background: var(--fg);
+    color: var(--header-cta-hover, var(--ink));
+    box-shadow: inset 0 0 0 1px var(--fg);
+  }
+  .header[data-theme='dark'] .header__cta:hover {
+    color: var(--ink);
+  }
+  .header[data-theme='light'] .header__cta:hover {
+    color: var(--paper);
+  }
+
+  .header__menu-btn {
+    display: none;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0;
+  }
+  .header__burger {
+    position: relative;
+    width: 1.5rem;
+    height: 0.6rem;
+  }
+  .header__burger span {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 1.5px;
+    background: currentColor;
+    transition: transform 0.5s var(--ease-out);
+  }
+  .header__burger span:first-child {
+    top: 0;
+  }
+  .header__burger span:last-child {
+    bottom: 0;
+  }
+  .header__menu-btn[aria-expanded='true'] .header__burger span:first-child {
+    transform: translateY(0.27rem) rotate(45deg);
+  }
+  .header__menu-btn[aria-expanded='true'] .header__burger span:last-child {
+    transform: translateY(-0.27rem) rotate(-45deg);
+  }
+
+  @media (max-width: 960px) {
+    .header__nav,
+    .header__cta {
+      display: none;
+    }
+    .header__menu-btn {
+      display: inline-flex;
+    }
+  }
+
+  /* Mobile menu overlay */
+  .menu {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    padding: calc(var(--header-h) + 2rem) var(--pad-x) 2rem;
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 0.8s var(--ease-out);
+  }
+  .menu.is-open {
+    clip-path: inset(0 0 0 0);
+  }
+  .menu__inner {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+  }
+  .menu__list {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .menu__link {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding-block: 0.6rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .menu__index {
+    color: var(--muted);
+    min-width: 1.75rem;
+  }
+  .menu__text {
+    font-size: clamp(2rem, 9vw, 3.5rem);
+    font-weight: 560;
+    font-stretch: 110%;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+  .menu__item {
+    opacity: 0;
+    transform: translateY(1.25rem);
+    transition:
+      opacity 0.6s var(--ease-out),
+      transform 0.8s var(--ease-out);
+  }
+  .menu.is-open .menu__item {
+    opacity: 1;
+    transform: none;
+  }
+  .menu.is-open .menu__item:nth-child(2) {
+    transition-delay: 0.05s;
+  }
+  .menu.is-open .menu__item:nth-child(3) {
+    transition-delay: 0.1s;
+  }
+  .menu.is-open .menu__item:nth-child(4) {
+    transition-delay: 0.15s;
+  }
+  .menu.is-open .menu__item:nth-child(5) {
+    transition-delay: 0.2s;
+  }
+  .menu__foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+</style>

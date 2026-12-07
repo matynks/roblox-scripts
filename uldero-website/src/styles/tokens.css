@@ -1,0 +1,91 @@
+/*
+  ULDERO design tokens
+  --------------------
+  The identity is built on one image: a quiet, dark place and a single line
+  of light — the moment a decision is made. Colour is therefore restrained:
+  ink, paper, and one warm light used sparingly as a signal.
+*/
+:root {
+  /* Colour — neutrals */
+  --ink: #0c0d0e;
+  --ink-2: #141618;
+  --ink-3: #1e2124;
+  --paper: #ecebe6;
+  --paper-2: #e2e0d9;
+  --paper-3: #d6d3cb;
+
+  /* Colour — the line of light (signal accent, never body text on paper) */
+  --light: #f2ae49;
+  --light-soft: #f6c780;
+  --light-deep: #b8741a;
+
+  /* Text tones that meet WCAG AA on their backgrounds */
+  --muted-on-light: #5a5954; /* ~6.3:1 on --paper */
+  --muted-on-dark: #9b9a94; /* ~7.1:1 on --ink */
+
+  /* Type */
+  --font-sans: 'Archivo Variable', 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Instrument Serif', 'Iowan Old Style', 'Times New Roman', serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --fs-label: 0.6875rem;
+  --fs-small: 0.875rem;
+  --fs-body: clamp(1rem, 0.96rem + 0.18vw, 1.125rem);
+  --fs-lead: clamp(1.125rem, 1.02rem + 0.45vw, 1.4rem);
+  --fs-h3: clamp(1.5rem, 1.18rem + 1.1vw, 2.3rem);
+  --fs-h2: clamp(2.3rem, 1.35rem + 3.7vw, 5.2rem);
+  --fs-display: clamp(2.8rem, 1.2rem + 6vw, 8rem);
+  --fs-motto: clamp(2.4rem, 1.1rem + 5.2vw, 7.2rem);
+
+  /* Layout */
+  --pad-x: clamp(1.25rem, 4vw, 4rem);
+  --gutter: clamp(1rem, 2vw, 2rem);
+  --header-h: 4.5rem;
+  --max-w: 1680px;
+  --section-y: clamp(6rem, 4rem + 9vw, 14rem);
+
+  /* Shape */
+  --radius-pill: 999px;
+  --radius-s: 4px;
+  --hairline: 1px;
+
+  /* Motion — slow, decisive, never bouncy */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 0.25s;
+  --dur: 0.6s;
+  --dur-slow: 1.2s;
+
+  /* Horizon: vertical position of the line of light in the hero (from top) */
+  --horizon: 56svh;
+}
+
+@media (max-width: 760px) {
+  :root {
+    --header-h: 4rem;
+    --horizon: 46svh;
+  }
+}
+
+/* Section themes. Components read --fg / --bg / --muted / --line. */
+.theme-dark {
+  --bg: var(--ink);
+  --fg: var(--paper);
+  --muted: var(--muted-on-dark);
+  --line: rgb(236 235 230 / 0.14);
+  --line-strong: rgb(236 235 230 / 0.32);
+  --accent: var(--light);
+  background-color: var(--bg);
+  color: var(--fg);
+}
+
+.theme-light {
+  --bg: var(--paper);
+  --fg: var(--ink);
+  --muted: var(--muted-on-light);
+  --line: rgb(12 13 14 / 0.14);
+  --line-strong: rgb(12 13 14 / 0.36);
+  --accent: var(--light-deep);
+  background-color: var(--bg);
+  color: var(--fg);
+}

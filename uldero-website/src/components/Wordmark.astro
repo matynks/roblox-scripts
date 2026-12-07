@@ -1,0 +1,72 @@
+---
+/*
+  ULDERO logotype — drawn as geometry, not typed in a font.
+  Grid: cap height 100, vertical stems 22, horizontal strokes 18.
+  The optional "slit" cuts a thin horizontal gap through every letter at the
+  optical centre: the line of light that runs through the whole identity.
+*/
+interface Props {
+  [key: `data-${string}`]: unknown;
+  /** Unique id prefix (several wordmarks can share a page). */
+  uid: string;
+  slit?: boolean;
+  /** Accessible name; pass null to hide from assistive tech (decorative use). */
+  label?: string | null;
+  class?: string;
+  /** Fill for the letters; defaults to currentColor. */
+  fill?: string;
+}
+
+const { uid, slit = false, label = 'ULDERO', class: className, fill = 'currentColor', ...rest } = Astro.props;
+
+const letters = [
+  { id: 'u', d: 'M0 0H22V54A24 24 0 0 0 70 54V0H92V54A46 46 0 0 1 0 54Z' },
+  { id: 'l', d: 'M104 0H126V82H176V100H104Z' },
+  { id: 'd', d: 'M184 0H230A50 50 0 0 1 230 100H184ZM206 18V82H230A28 32 0 0 0 230 18Z' },
+  { id: 'e', d: 'M294 0H368V18H316V41H360V59H316V82H368V100H294Z' },
+  {
+    id: 'r',
+    d: 'M382 0H438A34 29.5 0 0 1 438 59H404V100H382ZM404 18V41H438A12 11.5 0 0 0 438 18ZM416 59H440L472 100H446Z',
+  },
+  { id: 'o', d: 'M534 0A52 50 0 1 1 534 100A52 50 0 1 1 534 0ZM534 18A30 32 0 1 0 534 82A30 32 0 1 0 534 18Z' },
+];
+
+const maskId = `${uid}-slit`;
+const a11y = label === null ? { 'aria-hidden': 'true' as const } : { role: 'img' as const, 'aria-label': label };
+---
+
+<svg
+  class:list={['wordmark', className]}
+  viewBox="0 0 586 100"
+  xmlns="http://www.w3.org/2000/svg"
+  focusable="false"
+  {...a11y}
+  {...rest}
+>
+  {
+    slit && (
+      <defs>
+        <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="586" height="100">
+          <rect width="586" height="100" fill="#fff" />
+          <rect class="wordmark__slit" y="48.6" width="586" height="2.8" fill="#000" />
+        </mask>
+      </defs>
+    )
+  }
+  <g mask={slit ? `url(#${maskId})` : undefined} fill={fill} fill-rule="evenodd">
+    {letters.map((l) => <path class="wordmark__letter" data-letter={l.id} d={l.d} />)}
+  </g>
+</svg>
+
+<style>
+  .wordmark {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .wordmark__letter {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+</style>

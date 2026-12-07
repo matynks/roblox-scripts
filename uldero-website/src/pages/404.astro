@@ -1,0 +1,52 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { t } from '@/i18n';
+
+const cs = t('cs').notFound;
+const en = t('en').notFound;
+---
+
+<BaseLayout locale="cs" title="404 — ULDERO" noindex alternates={false} onHome={false}>
+  <section class="nf theme-dark" data-theme="dark">
+    <div class="nf__light" aria-hidden="true"></div>
+    <div class="container nf__inner">
+      <p class="label muted">404</p>
+      <h1 class="h-display">{cs.title}</h1>
+      <p class="lead muted">{cs.text}</p>
+      <p class="muted nf__en" lang="en">{en.title} {en.text}</p>
+      <a class="btn" href="/">
+        <span>{cs.back}</span>
+        <span class="btn__dot" aria-hidden="true"></span>
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+  .nf__light {
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    top: 82%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--light) 25%, #fff1d8 50%, var(--light) 75%, transparent);
+    box-shadow: 0 0 30px 4px rgb(242 174 73 / 0.35);
+  }
+  .nf__inner {
+    position: relative;
+    display: grid;
+    gap: 1.5rem;
+    justify-items: start;
+    padding-block: 8rem;
+  }
+  .nf__en {
+    font-size: 0.9rem;
+  }
+</style>

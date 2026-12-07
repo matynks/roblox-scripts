@@ -1,0 +1,334 @@
+---
+import Eyebrow from './Eyebrow.astro';
+import { t, type Locale } from '@/i18n';
+import { em } from '@/lib/text';
+import { contact } from '@/config/site';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const d = t(locale).contact;
+const f = d.form;
+const services = t(locale).services.items;
+const topics = [...services.map((s) => ({ value: s.id, label: s.name })), { value: 'other', label: f.topicOther }];
+const configured = Boolean(contact.endpoint || contact.email);
+---
+
+<section
+  class="section contact theme-light"
+  id="contact"
+  data-theme="light"
+  data-track-view
+  aria-labelledby="contact-title"
+>
+  <div class="container grid">
+    <header class="contact__head">
+      <Eyebrow index={d.index} label={d.label} />
+      <h2 class="h-display contact__title" id="contact-title" data-reveal="lines" set:html={em(d.title)} />
+      <p class="lead contact__lead" data-reveal="fade">{d.lead}</p>
+      {
+        contact.email && (
+          <p class="contact__direct" data-reveal="fade">
+            <span class="label muted">{d.directLabel}</span>
+            <a href={`mailto:${contact.email}`} data-track="contact_email">
+              {contact.email}
+            </a>
+          </p>
+        )
+      }
+      <p class="contact__note label muted" data-reveal="fade">{d.note}</p>
+    </header>
+
+    <form
+      class="form"
+      data-contact-form
+      data-endpoint={contact.endpoint}
+      data-email={contact.email}
+      data-locale={locale}
+      data-msg-required={f.required}
+      data-msg-email={f.invalidEmail}
+      data-msg-short={f.tooShort}
+      data-msg-sending={f.sending}
+      data-msg-success={f.success}
+      data-msg-success-mail={f.successMail}
+      data-msg-error={f.error}
+      data-msg-not-configured={f.notConfigured}
+      novalidate
+    >
+      <div class="form__row form__row--split">
+        <div class="field">
+          <label class="field__label label" for="cf-name">{f.name}</label>
+          <input class="field__input" id="cf-name" name="name" type="text" autocomplete="name" required maxlength="120" aria-describedby="cf-name-err" />
+          <p class="field__error" id="cf-name-err" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label class="field__label label" for="cf-email">{f.email}</label>
+          <input class="field__input" id="cf-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="200" aria-describedby="cf-email-err" />
+          <p class="field__error" id="cf-email-err" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <fieldset class="form__row field">
+        <legend class="field__label label">{f.topic}</legend>
+        <div class="chips">
+          {
+            topics.map((topic) => (
+              <label class="chip">
+                <input type="radio" name="topic" value={topic.value} />
+                <span>{topic.label}</span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <div class="form__row field">
+        <label class="field__label label" for="cf-message">{f.message}</label>
+        <textarea class="field__input field__input--area" id="cf-message" name="message" rows="5" required maxlength="5000" placeholder={f.messagePlaceholder} aria-describedby="cf-message-err"></textarea>
+        <p class="field__error" id="cf-message-err" aria-live="polite"></p>
+      </div>
+
+      <!-- Honeypot: invisible to people, tempting to bots -->
+      <div class="form__hp" aria-hidden="true">
+        <label for="cf-company">Company</label>
+        <input id="cf-company" name="company" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+
+      <div class="form__foot">
+        <p class="form__privacy muted">{f.privacy}</p>
+        <button class="btn form__submit" type="submit" data-submit data-track="contact_submit_click">
+          <span data-submit-label>{f.submit}</span>
+          <span class="btn__dot" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <p class="form__status" role="status" aria-live="polite" data-form-status></p>
+      {!configured && <p class="form__notice label" data-form-notice>{f.notConfigured}</p>}
+    </form>
+  </div>
+</section>
+
+<style>
+  .contact__head {
+    grid-column: 1 / span 6;
+    display: grid;
+    align-content: start;
+    gap: 1.75rem;
+  }
+  .contact__title {
+    max-width: 11ch;
+  }
+  .contact__lead {
+    max-width: 30rem;
+  }
+  .contact__direct {
+    display: grid;
+    gap: 0.35rem;
+  }
+  .contact__direct a {
+    font-size: var(--fs-h3);
+    font-weight: 520;
+    letter-spacing: -0.02em;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    text-decoration-color: var(--line-strong);
+  }
+  .contact__note {
+    max-width: 26rem;
+    margin-top: 1rem;
+  }
+
+  .form {
+    grid-column: 8 / -1;
+    display: grid;
+    gap: 2rem;
+    align-content: start;
+    margin-top: clamp(0rem, 4vw, 4.5rem);
+  }
+  .form__row--split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gutter);
+  }
+  .field {
+    display: grid;
+    gap: 0.6rem;
+    border: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  .field__label {
+    color: var(--muted);
+    padding: 0;
+  }
+  .field__input {
+    width: 100%;
+    padding: 0.55rem 0 0.75rem;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--line-strong);
+    border-radius: 0;
+    font-size: 1.1rem;
+    letter-spacing: -0.005em;
+    transition: border-color 0.3s var(--ease-out);
+    outline: none;
+  }
+  .field__input::placeholder {
+    color: color-mix(in srgb, var(--muted) 70%, transparent);
+  }
+  .field__input:hover {
+    border-color: var(--fg);
+  }
+  .field__input:focus-visible {
+    border-color: var(--fg);
+    box-shadow: 0 1px 0 0 var(--fg);
+  }
+  .field__input--area {
+    resize: vertical;
+    min-height: 8.5rem;
+    line-height: 1.5;
+  }
+  .field__input[aria-invalid='true'] {
+    border-color: #b3261e;
+    box-shadow: 0 1px 0 0 #b3261e;
+  }
+  .field__error {
+    min-height: 1.1em;
+    font-size: 0.8rem;
+    color: #a3241c;
+  }
+  .field__error:empty {
+    min-height: 0;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+  }
+  .chip {
+    position: relative;
+    cursor: pointer;
+  }
+  .chip input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .chip span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1rem;
+    border-radius: var(--radius-pill);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    font-size: 0.9rem;
+    line-height: 1;
+    transition:
+      background-color 0.35s var(--ease-out),
+      color 0.35s var(--ease-out),
+      box-shadow 0.35s var(--ease-out);
+  }
+  .chip span::before {
+    content: '';
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: var(--light);
+    transform: scale(0);
+    transition: transform 0.35s var(--ease-out);
+  }
+  .chip:hover span {
+    box-shadow: inset 0 0 0 1px var(--fg);
+  }
+  .chip input:checked + span {
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow: inset 0 0 0 1px var(--ink);
+  }
+  .chip input:checked + span::before {
+    transform: scale(1);
+  }
+  .chip input:focus-visible + span {
+    outline: 2px solid var(--light-deep);
+    outline-offset: 2px;
+  }
+
+  .form__hp {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .form__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    padding-top: 0.5rem;
+  }
+  .form__privacy {
+    font-size: 0.85rem;
+    max-width: 22rem;
+  }
+  .form__submit[disabled] {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  .form__status {
+    font-size: 0.95rem;
+  }
+  .form__status:empty {
+    display: none;
+  }
+  .form__status[data-state='success'] {
+    padding: 1rem 1.25rem;
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .form__status[data-state='error'],
+  .form__status[data-state='info'] {
+    padding: 1rem 1.25rem;
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
+  .form__notice {
+    display: flex;
+    gap: 0.75rem;
+    align-items: baseline;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .form__notice::before {
+    content: '';
+    flex: none;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    border: 1px solid var(--accent);
+    transform: translateY(0.05rem);
+  }
+
+  @media (max-width: 960px) {
+    .contact__head,
+    .form {
+      grid-column: 1 / -1;
+    }
+    .form {
+      margin-top: 3.5rem;
+    }
+  }
+  @media (max-width: 560px) {
+    .form__row--split {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+  }
+</style>

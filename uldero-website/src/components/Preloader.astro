@@ -1,0 +1,71 @@
+---
+import type { Locale } from '@/i18n';
+import { t } from '@/i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const d = t(locale);
+---
+
+<div class="preloader" data-preloader aria-hidden="true">
+  <div class="preloader__line"><span data-preloader-bar></span></div>
+  <div class="preloader__meta preloader__meta--left label">
+    <span>ULDERO</span>
+    <span class="preloader__muted">{d.preloader.label}</span>
+  </div>
+  <div class="preloader__meta preloader__meta--right label">
+    <span data-preloader-count>000</span>
+  </div>
+</div>
+
+<style>
+  .preloader {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: none;
+    background: var(--ink);
+    color: var(--paper);
+    pointer-events: none;
+  }
+  /* Only shown when JS runs, motion is allowed and it is the first view this session */
+  :global(html.js.motion-ok:not(.seen)) .preloader {
+    display: block;
+  }
+  .preloader__line {
+    position: absolute;
+    left: var(--pad-x);
+    right: var(--pad-x);
+    top: var(--horizon);
+    height: 1px;
+    transform: translateY(-50%);
+  }
+  .preloader__line span {
+    position: absolute;
+    inset: 0;
+    background: var(--light);
+    box-shadow:
+      0 0 12px 1px rgb(242 174 73 / 0.55),
+      0 0 40px 4px rgb(242 174 73 / 0.18);
+    transform: scaleX(0);
+    transform-origin: 50% 50%;
+  }
+  .preloader__meta {
+    position: absolute;
+    bottom: 2rem;
+    display: flex;
+    gap: 1rem;
+  }
+  .preloader__meta--left {
+    left: var(--pad-x);
+  }
+  .preloader__meta--right {
+    right: var(--pad-x);
+    font-variant-numeric: tabular-nums;
+  }
+  .preloader__muted {
+    color: var(--muted-on-dark);
+  }
+</style>

@@ -1,0 +1,124 @@
+---
+import '@/styles/fonts.css';
+import '@/styles/tokens.css';
+import '@/styles/base.css';
+
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import Preloader from '@/components/Preloader.astro';
+import { analytics, site } from '@/config/site';
+import { defaultLocale, homePath, locales, t, type Locale } from '@/i18n';
+import archivoLatin from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+
+interface Props {
+  locale: Locale;
+  title?: string;
+  description?: string;
+  /** Render the first-visit preloader (homepage only). */
+  preloader?: boolean;
+  noindex?: boolean;
+  /** Emit hreflang alternates (pages that exist in every locale). */
+  alternates?: boolean;
+  /** The homepage hosts the in-page sections the navigation points to. */
+  onHome?: boolean;
+}
+
+const { locale, preloader = false, noindex = false, alternates = true, onHome = true } = Astro.props;
+const d = t(locale);
+const title = Astro.props.title ?? d.meta.title;
+const description = Astro.props.description ?? d.meta.description;
+
+// Absolute URLs only when the production origin is known (SITE_URL).
+const siteUrl = Astro.site;
+const canonical = siteUrl ? new URL(Astro.url.pathname, siteUrl).href : undefined;
+const altLinks =
+  siteUrl && alternates ? locales.map((l) => ({ hreflang: l, href: new URL(homePath(l), siteUrl).href })) : [];
+const xDefault = siteUrl && alternates ? new URL(homePath(defaultLocale), siteUrl).href : undefined;
+const ogImage = siteUrl ? new URL(`/og/og-${locale}.jpg`, siteUrl).href : undefined;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: site.name,
+  slogan: site.motto[locale],
+  description,
+  ...(siteUrl ? { url: siteUrl.href, logo: new URL('/favicon.svg', siteUrl).href } : {}),
+};
+---
+
+<!doctype html>
+<html lang={d.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    {altLinks.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+    {xDefault && <link rel="alternate" hreflang="x-default" href={xDefault} />}
+
+    <meta name="theme-color" content="#0c0d0e" />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href={archivoLatin} as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={locale === 'cs' ? 'cs_CZ' : 'en_GB'} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    {ogImage && <meta property="og:image:width" content="1200" />}
+    {ogImage && <meta property="og:image:height" content="630" />}
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script is:inline>
+      // Runs before first paint: decide which motion states apply.
+      (function () {
+        var root = document.documentElement;
+        root.classList.add('js');
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('motion-ok');
+        try {
+          if (sessionStorage.getItem('uldero:seen') || location.hash) root.classList.add('seen');
+        } catch (e) {
+          root.classList.add('seen');
+        }
+        // Safety net: if the main script never starts, never leave content hidden.
+        window.setTimeout(function () {
+          if (!window.__uldero) {
+            root.classList.remove('motion-ok');
+            root.classList.add('seen');
+          }
+        }, 5000);
+      })();
+    </script>
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+    {
+      analytics.enabled && analytics.provider === 'plausible' && (
+        <script is:inline defer data-domain={analytics.id} src={analytics.src} />
+      )
+    }
+    {
+      analytics.enabled && analytics.provider === 'umami' && (
+        <script is:inline defer data-website-id={analytics.id} src={analytics.src} />
+      )
+    }
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{d.nav.skip}</a>
+    {preloader && <Preloader locale={locale} />}
+    <Header locale={locale} onHome={onHome} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer locale={locale} onHome={onHome} />
+    <script>
+      import '@/scripts/main';
+    </script>
+  </body>
+</html>

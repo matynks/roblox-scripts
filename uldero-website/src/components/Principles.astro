@@ -1,0 +1,116 @@
+---
+import Eyebrow from './Eyebrow.astro';
+import { t, type Locale } from '@/i18n';
+import { em } from '@/lib/text';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const d = t(locale).principles;
+---
+
+<section class="section principles theme-light" id="principles" data-theme="light" aria-labelledby="principles-title">
+  <div class="container grid">
+    <header class="principles__head">
+      <Eyebrow index={d.index} label={d.label} />
+      <h2 class="h2 principles__title" id="principles-title" data-reveal="lines" set:html={em(d.title)} />
+      <p class="principles__lead muted" data-reveal="fade">{d.lead}</p>
+    </header>
+
+    <ol class="principles__list">
+      {
+        d.items.map((item, i) => (
+          <li class="principle" data-principle>
+            <span class="principle__rule" aria-hidden="true" />
+            <span class="principle__num label">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="principle__title">{item.title}</h3>
+            <p class="principle__text muted">{item.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .principles__head {
+    grid-column: 1 / span 4;
+    align-self: start;
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+    display: grid;
+    gap: 1.5rem;
+  }
+  .principles__title {
+    max-width: 10ch;
+  }
+  .principles__lead {
+    max-width: 22rem;
+  }
+  .principles__list {
+    grid-column: 6 / -1;
+    border-bottom: 1px solid var(--line);
+  }
+  .principle {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1.1fr) minmax(0, 1fr);
+    column-gap: var(--gutter);
+    align-items: baseline;
+    padding-block: clamp(1.5rem, 2.6vw, 2.4rem);
+    border-top: 1px solid var(--line);
+  }
+  .principle__rule {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -1px;
+    height: 1px;
+    background: var(--fg);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.9s var(--ease-out);
+  }
+  .principle:hover .principle__rule {
+    transform: scaleX(1);
+  }
+  .principle__num {
+    color: var(--muted);
+    transition: color 0.4s var(--ease-out);
+  }
+  .principle:hover .principle__num {
+    color: var(--accent);
+  }
+  .principle__title {
+    font-size: clamp(1.35rem, 1.05rem + 1vw, 2rem);
+    font-weight: 560;
+    font-stretch: 108%;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    transition: transform 0.6s var(--ease-out);
+  }
+  .principle:hover .principle__title {
+    transform: translateX(0.4rem);
+  }
+  .principle__text {
+    font-size: 0.98rem;
+  }
+  @media (max-width: 960px) {
+    .principles__head {
+      grid-column: 1 / -1;
+      position: static;
+      margin-bottom: 3rem;
+    }
+    .principles__list {
+      grid-column: 1 / -1;
+    }
+    .principle {
+      grid-template-columns: 2.75rem minmax(0, 1fr);
+      row-gap: 0.6rem;
+    }
+    .principle__text {
+      grid-column: 2;
+    }
+  }
+</style>

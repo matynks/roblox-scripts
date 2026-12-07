@@ -1,0 +1,311 @@
+/* Reset (modern, minimal) */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+* {
+  margin: 0;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  color-scheme: dark light;
+}
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+body {
+  min-height: 100svh;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  font-weight: 400;
+  font-stretch: 100%;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-kerning: normal;
+  overflow-x: clip;
+}
+img,
+svg,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+h1,
+h2,
+h3,
+h4,
+p {
+  overflow-wrap: break-word;
+}
+ul,
+ol {
+  list-style: none;
+  padding: 0;
+}
+::selection {
+  background: var(--light);
+  color: var(--ink);
+}
+
+/* Focus: always visible for keyboard users */
+:focus-visible {
+  outline: 2px solid var(--light);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+/* Amber has too little contrast on paper: use ink there */
+.theme-light :focus-visible,
+[data-header][data-theme='light'] :focus-visible {
+  outline-color: var(--ink);
+}
+
+/* Utilities */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 1000;
+  padding: 0.75rem 1rem;
+  background: var(--light);
+  color: var(--ink);
+  font-weight: 600;
+  border-radius: var(--radius-s);
+  transform: translateY(-200%);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.skip-link:focus {
+  transform: none;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--max-w);
+  margin-inline: auto;
+  padding-inline: var(--pad-x);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+}
+
+.section {
+  position: relative;
+  padding-block: var(--section-y);
+}
+
+/* Typographic roles */
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  color: var(--muted);
+}
+.eyebrow__index {
+  color: var(--fg);
+}
+.eyebrow__rule {
+  width: 2.5rem;
+  height: 1px;
+  background: var(--accent);
+}
+
+.h-display {
+  font-size: var(--fs-display);
+  font-weight: 600;
+  font-stretch: 112%;
+  line-height: 0.94;
+  letter-spacing: -0.03em;
+}
+.h2 {
+  font-size: var(--fs-h2);
+  font-weight: 560;
+  font-stretch: 108%;
+  line-height: 0.98;
+  letter-spacing: -0.028em;
+}
+.h3 {
+  font-size: var(--fs-h3);
+  font-weight: 560;
+  font-stretch: 106%;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+.lead {
+  font-size: var(--fs-lead);
+  line-height: 1.45;
+  letter-spacing: -0.005em;
+  font-weight: 400;
+}
+.muted {
+  color: var(--muted);
+}
+.serif {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Status dot — the line of light in its smallest form */
+.dot {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--light);
+  box-shadow: 0 0 0 0 rgb(242 174 73 / 0.5);
+  flex: none;
+}
+.dot--pulse {
+  animation: dot-pulse 2.8s var(--ease-in-out) infinite;
+}
+@keyframes dot-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(242 174 73 / 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgb(242 174 73 / 0);
+  }
+}
+
+/* Buttons */
+.btn {
+  --btn-bg: var(--fg);
+  --btn-fg: var(--bg);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.95rem 1.35rem 0.95rem 1.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-weight: 560;
+  font-stretch: 104%;
+  font-size: 0.95rem;
+  letter-spacing: -0.005em;
+  line-height: 1;
+  overflow: hidden;
+  isolation: isolate;
+  transition: color var(--dur) var(--ease-out);
+}
+.btn::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  right: 1.35rem;
+  top: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--light);
+  transform: translate(50%, -50%) scale(1);
+  transition: transform 0.7s var(--ease-out);
+}
+.btn__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+}
+.btn:hover::before,
+.btn:focus-visible::before {
+  transform: translate(50%, -50%) scale(80);
+}
+.btn:hover,
+.btn:focus-visible {
+  color: var(--ink);
+}
+.btn--ghost {
+  --btn-bg: transparent;
+  --btn-fg: var(--fg);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+/* No-JS / reduced motion: everything is visible by default. Initial hidden
+   states for animations are applied only when JS has confirmed motion is OK. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Quiet emphasis inside headlines: a serif italic phrase */
+.em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-stretch: 100%;
+  letter-spacing: -0.01em;
+  font-size: 1.06em;
+}
+
+/* Scroll-reveal initial state: only when JS runs and motion is allowed. */
+html.motion-ok [data-reveal] {
+  visibility: hidden;
+}
+/* SplitText line masks: leave room for descenders and italic overhang */
+.rl-mask {
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+  padding-right: 0.08em;
+  margin-right: -0.08em;
+}

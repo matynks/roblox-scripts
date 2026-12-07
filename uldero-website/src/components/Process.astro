@@ -1,0 +1,203 @@
+---
+import Eyebrow from './Eyebrow.astro';
+import { t, type Locale } from '@/i18n';
+import { em } from '@/lib/text';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const d = t(locale).process;
+---
+
+<section class="process theme-dark" id="approach" data-theme="dark" data-process aria-labelledby="process-title">
+  <div class="process__pin" data-process-pin>
+    <div class="container grid process__head">
+      <Eyebrow index={d.index} label={d.label} class="process__eyebrow" />
+      <h2 class="h2 process__title" id="process-title" data-reveal="lines" set:html={em(d.title)} />
+      <p class="process__lead muted" data-reveal="fade">{d.lead}</p>
+    </div>
+
+    <div class="process__viewport">
+      <ol class="process__track" data-process-track>
+        <li class="process__axis" aria-hidden="true">
+          <span class="process__progress" data-process-progress></span>
+        </li>
+        {
+          d.steps.map((step, i) => (
+            <li class="step" data-step>
+              <div class="step__marker" aria-hidden="true">
+                <span class="step__node" />
+              </div>
+              <span class="step__num label">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="step__title">{step.title}</h3>
+              <p class="step__text">{step.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .process {
+    position: relative;
+    overflow: clip;
+  }
+  .process__pin {
+    padding-block: var(--section-y);
+  }
+  .process__head {
+    row-gap: 1.5rem;
+    margin-bottom: clamp(3.5rem, 7vw, 6rem);
+  }
+  .process__eyebrow {
+    grid-column: 1 / -1;
+  }
+  .process__title {
+    grid-column: 1 / span 8;
+    max-width: 16ch;
+  }
+  .process__lead {
+    grid-column: 9 / -1;
+    align-self: end;
+    max-width: 26rem;
+  }
+
+  .process__viewport {
+    position: relative;
+  }
+  .process__track {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--gutter);
+    max-width: var(--max-w);
+    margin-inline: auto;
+    padding-inline: var(--pad-x);
+  }
+  .process__axis {
+    position: absolute;
+    left: var(--pad-x);
+    right: var(--pad-x);
+    top: 0.45rem;
+    height: 1px;
+    background: var(--line-strong);
+  }
+  .process__progress {
+    position: absolute;
+    inset: 0;
+    background: var(--light);
+    box-shadow: 0 0 12px 1px rgb(242 174 73 / 0.55);
+    transform-origin: left;
+    transform: scaleX(var(--progress, 1));
+  }
+  :global(html.motion-ok) .process__progress {
+    --progress: 0;
+  }
+
+  .step {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 0.9rem;
+    padding-right: 1rem;
+  }
+  .step__marker {
+    height: 0.9rem;
+    display: flex;
+    align-items: center;
+    margin-bottom: 1.6rem;
+  }
+  .step__node {
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 50%;
+    background: var(--ink);
+    border: 1px solid var(--line-strong);
+    transition:
+      background-color 0.5s var(--ease-out),
+      border-color 0.5s var(--ease-out),
+      box-shadow 0.5s var(--ease-out);
+  }
+  .step.is-reached .step__node,
+  :global(html:not(.motion-ok)) .step__node {
+    background: var(--light);
+    border-color: var(--light);
+    box-shadow: 0 0 0 5px rgb(242 174 73 / 0.12);
+  }
+  .step__num {
+    color: var(--muted);
+  }
+  .step__title {
+    font-size: var(--fs-h3);
+    font-weight: 560;
+    font-stretch: 108%;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+  }
+  .step__text {
+    color: var(--muted);
+    max-width: 22rem;
+    font-size: 0.98rem;
+  }
+
+  /* Wide screens with motion: a horizontal track, pinned and scrubbed by scroll */
+  @media (min-width: 961px) {
+    :global(html.motion-ok) .process__pin {
+      height: 100svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-block: calc(var(--header-h) + 2rem) 3rem;
+    }
+    :global(html.motion-ok) .process__track {
+      display: flex;
+      width: max-content;
+      gap: 0;
+      margin-inline: 0;
+      padding-left: max(var(--pad-x), calc((100vw - var(--max-w)) / 2 + var(--pad-x)));
+      padding-right: 10vw;
+    }
+    :global(html.motion-ok) .process__axis {
+      left: 0;
+      right: 0;
+    }
+    :global(html.motion-ok) .step {
+      width: clamp(20rem, 30vw, 30rem);
+      padding-right: clamp(2rem, 4vw, 4rem);
+    }
+  }
+
+  /* Narrow screens: vertical timeline */
+  @media (max-width: 960px) {
+    .process__title,
+    .process__lead {
+      grid-column: 1 / -1;
+    }
+    .process__track {
+      grid-template-columns: 1fr;
+      gap: 2.75rem;
+      padding-left: calc(var(--pad-x) + 2rem);
+    }
+    .process__axis {
+      left: calc(var(--pad-x) + 0.45rem);
+      right: auto;
+      top: 0.45rem;
+      bottom: 0;
+      width: 1px;
+      height: auto;
+    }
+    .process__progress {
+      transform-origin: top;
+      transform: scaleY(var(--progress, 1));
+    }
+    .step__marker {
+      position: absolute;
+      left: -2rem;
+      top: 0;
+      margin: 0;
+    }
+  }
+</style>
